@@ -8,6 +8,7 @@ router.use(authMiddleware);
 
 router.post('/', alertController.createAlert);
 router.get('/', alertController.getAlerts);
+router.get('/active', alertController.getActiveAlerts);
 router.get('/:id', alertController.getAlertById);
 router.put('/:id/status', alertController.updateAlertStatus);
 router.delete('/:id', alertController.cancelAlert);

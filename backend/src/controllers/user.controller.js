@@ -1,0 +1,197 @@
+const { User, EmergencyContact } = require('../models');
+
+// Get user profile
+exports.getProfile = async (req, res) => {
+  try {
+    const userId = req.user.id;
+
+    const user = await User.findByPk(userId, {
+      include: [
+        { model: EmergencyContact, as: 'emergencyContacts' }
+      ]
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found'
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: { user }
+    });
+  } catch (error) {
+    console.error('Get profile error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error while fetching profile'
+    });
+  }
+};
+
+// Update user profile
+exports.updateProfile = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { name, phone, profile_picture } = req.body;
+
+    const user = await User.findByPk(userId);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found'
+      });
+    }
+
+    // Update allowed fields
+    if (name) user.name = name;
+    if (phone) user.phone = phone;
+    if (profile_picture) user.profile_picture = profile_picture;
+
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Profile updated successfully',
+      data: { user }
+    });
+  } catch (error) {
+    console.error('Update profile error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error while updating profile'
+    });
+  }
+};
+
+// Get emergency contacts
+exports.getEmergencyContacts = async (req, res) => {
+  try {
+    const userId = req.user.id;
+
+    const contacts = await EmergencyContact.findAll({
+      where: { user_id: userId },
+      order: [['priority', 'ASC']]
+    });
+
+    res.status(200).json({
+      success: true,
+      data: { contacts, count: contacts.length }
+    });
+  } catch (error) {
+    console.error('Get emergency contacts error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error while fetching emergency contacts'
+    });
+  }
+};
+
+// Add emergency contact
+exports.addEmergencyContact = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { name, phone, relationship, priority } = req.body;
+
+    if (!name || !phone) {
+      return res.status(400).json({
+        success: false,
+        message: 'Name and phone are required'
+      });
+    }
+
+    const contact = await EmergencyContact.create({
+      user_id: userId,
+      name,
+      phone,
+      relationship,
+      priority: priority || 1
+    });
+
+    res.status(201).json({
+      success: true,
+      message: 'Emergency contact added successfully',
+      data: { contact }
+    });
+  } catch (error) {
+    console.error('Add emergency contact error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error while adding emergency contact'
+    });
+  }
+};
+
+// Update emergency contact
+exports.updateEmergencyContact = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { id } = req.params;
+    const { name, phone, relationship, priority } = req.body;
+
+    const contact = await EmergencyContact.findOne({
+      where: { id, user_id: userId }
+    });
+
+    if (!contact) {
+      return res.status(404).json({
+        success: false,
+        message: 'Emergency contact not found'
+      });
+    }
+
+    if (name) contact.name = name;
+    if (phone) contact.phone = phone;
+    if (relationship !== undefined) contact.relationship = relationship;
+    if (priority !== undefined) contact.priority = priority;
+
+    await contact.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Emergency contact updated successfully',
+      data: { contact }
+    });
+  } catch (error) {
+    console.error('Update emergency contact error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error while updating emergency contact'
+    });
+  }
+};
+
+// Delete emergency contact
+exports.deleteEmergencyContact = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { id } = req.params;
+
+    const contact = await EmergencyContact.findOne({
+      where: { id, user_id: userId }
+    });
+
+    if (!contact) {
+      return res.status(404).json({
+        success: false,
+        message: 'Emergency contact not found'
+      });
+    }
+
+    await contact.destroy();
+
+    res.status(200).json({
+      success: true,
+      message: 'Emergency contact deleted successfully'
+    });
+  } catch (error) {
+    console.error('Delete emergency contact error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error while deleting emergency contact'
+    });
+  }
+};
