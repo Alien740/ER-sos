@@ -1,5 +1,6 @@
 const { Alert, User, Location } = require('../models');
 const { Op } = require('sequelize');
+const notificationService = require('../services/notification.service');
 
 // Create new alert
 exports.createAlert = async (req, res) => {
@@ -35,13 +36,16 @@ exports.createAlert = async (req, res) => {
       ]
     });
 
-    // TODO: Send notifications to responders
-    // TODO: Notify emergency contacts
+    // Trigger notifications, but do not block alert creation if providers fail.
+    const notificationResult = await notificationService.processNewAlertNotification(alertWithUser);
 
     res.status(201).json({
       success: true,
       message: 'Alert created successfully',
-      data: { alert: alertWithUser }
+      data: {
+        alert: alertWithUser,
+        notifications: notificationResult.summary || null
+      }
     });
   } catch (error) {
     console.error('Create alert error:', error);
@@ -177,6 +181,8 @@ exports.updateAlertStatus = async (req, res) => {
 
     await alert.save();
 
+    await notificationService.processAlertStatusNotification(alert.id, status);
+
     res.status(200).json({
       success: true,
       message: 'Alert status updated successfully',
@@ -217,6 +223,8 @@ exports.cancelAlert = async (req, res) => {
 
     alert.status = 'cancelled';
     await alert.save();
+
+    await notificationService.processAlertStatusNotification(alert.id, 'cancelled');
 
     res.status(200).json({
       success: true,
