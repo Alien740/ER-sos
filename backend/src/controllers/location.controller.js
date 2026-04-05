@@ -1,4 +1,5 @@
 const { Location, Alert, User } = require('../models');
+const { Op } = require('sequelize');
 
 // Update user location
 exports.updateLocation = async (req, res) => {
@@ -120,7 +121,7 @@ exports.getNearbyIncidents = async (req, res) => {
     // Note: This is a simplified version. For production, consider using PostGIS
     const alerts = await Alert.findAll({
       where: {
-        status: ['pending', 'acknowledged', 'in_progress']
+        status: { [Op.in]: ['pending', 'acknowledged', 'in_progress'] }
       },
       include: [
         { model: User, as: 'user', attributes: ['id', 'name', 'phone'] }

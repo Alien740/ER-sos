@@ -195,3 +195,130 @@ exports.deleteEmergencyContact = async (req, res) => {
     });
   }
 };
+
+// Admin: list users
+exports.getUsers = async (req, res) => {
+  try {
+    const { role, is_active, limit = 100, offset = 0 } = req.query;
+    const whereClause = {};
+
+    if (role) whereClause.role = role;
+    if (is_active !== undefined) {
+      whereClause.is_active = is_active === 'true';
+    }
+
+    const users = await User.findAll({
+      where: whereClause,
+      attributes: ['id', 'name', 'email', 'phone', 'role', 'is_active', 'created_at'],
+      order: [['created_at', 'DESC']],
+      limit: parseInt(limit, 10),
+      offset: parseInt(offset, 10)
+    });
+
+    res.status(200).json({
+      success: true,
+      data: {
+        users,
+        count: users.length
+      }
+    });
+  } catch (error) {
+    console.error('Get users error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error while fetching users'
+    });
+  }
+};
+
+// Admin: get user by id
+exports.getUserById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = await User.findByPk(id, {
+      attributes: ['id', 'name', 'email', 'phone', 'role', 'is_active', 'created_at', 'updated_at']
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found'
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: { user }
+    });
+  } catch (error) {
+    console.error('Get user by ID error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error while fetching user details'
+    });
+  }
+};
+
+// Admin: update user
+exports.updateUser = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, phone, role, is_active } = req.body;
+
+    const user = await User.findByPk(id);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found'
+      });
+    }
+
+    if (name !== undefined) user.name = name;
+    if (phone !== undefined) user.phone = phone;
+    if (role !== undefined) user.role = role;
+    if (is_active !== undefined) user.is_active = is_active;
+
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'User updated successfully',
+      data: { user: user.toJSON() }
+    });
+  } catch (error) {
+    console.error('Update user error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error while updating user'
+    });
+  }
+};
+
+// Admin: delete (deactivate) user
+exports.deleteUser = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = await User.findByPk(id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found'
+      });
+    }
+
+    user.is_active = false;
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'User deactivated successfully'
+    });
+  } catch (error) {
+    console.error('Delete user error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error while deleting user'
+    });
+  }
+};

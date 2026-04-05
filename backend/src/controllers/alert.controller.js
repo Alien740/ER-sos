@@ -1,12 +1,15 @@
 const { Alert, User, Location } = require('../models');
 const { Op } = require('sequelize');
 const notificationService = require('../services/notification.service');
+const mapsService = require('../services/maps.service');
+const { getIO } = require('../socket');
 
 // Create new alert
 exports.createAlert = async (req, res) => {
   try {
     const { type, description, latitude, longitude, address, priority } = req.body;
     const userId = req.user.id;
+    const resolvedAddress = address || await mapsService.reverseGeocode(latitude, longitude);
 
     // Create alert
     const alert = await Alert.create({
@@ -15,7 +18,7 @@ exports.createAlert = async (req, res) => {
       description,
       latitude,
       longitude,
-      address,
+      address: resolvedAddress,
       priority: priority || 'high',
       status: 'pending'
     });
@@ -38,6 +41,13 @@ exports.createAlert = async (req, res) => {
 
     // Trigger notifications, but do not block alert creation if providers fail.
     const notificationResult = await notificationService.processNewAlertNotification(alertWithUser);
+
+    try {
+      const io = getIO();
+      io.emit('alert:created', { alert: alertWithUser });
+    } catch (socketError) {
+      console.error('Socket emit alert:created failed:', socketError.message);
+    }
 
     res.status(201).json({
       success: true,
@@ -183,6 +193,13 @@ exports.updateAlertStatus = async (req, res) => {
 
     await notificationService.processAlertStatusNotification(alert.id, status);
 
+    try {
+      const io = getIO();
+      io.emit('alert:updated', { alertId: alert.id, status, alert });
+    } catch (socketError) {
+      console.error('Socket emit alert:updated failed:', socketError.message);
+    }
+
     res.status(200).json({
       success: true,
       message: 'Alert status updated successfully',
@@ -225,6 +242,13 @@ exports.cancelAlert = async (req, res) => {
     await alert.save();
 
     await notificationService.processAlertStatusNotification(alert.id, 'cancelled');
+
+    try {
+      const io = getIO();
+      io.emit('alert:updated', { alertId: alert.id, status: 'cancelled', alert });
+    } catch (socketError) {
+      console.error('Socket emit alert:updated failed:', socketError.message);
+    }
 
     res.status(200).json({
       success: true,

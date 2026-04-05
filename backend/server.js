@@ -1,4 +1,5 @@
 require('dotenv').config();
+const http = require('http');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -11,12 +12,15 @@ const authRoutes = require('./src/routes/auth.routes');
 const alertRoutes = require('./src/routes/alert.routes');
 const userRoutes = require('./src/routes/user.routes');
 const locationRoutes = require('./src/routes/location.routes');
+const analyticsRoutes = require('./src/routes/analytics.routes');
+const { initSocket } = require('./src/socket');
 
 const errorHandler = require('./src/middleware/errorHandler');
 const rateLimiter = require('./src/middleware/rateLimiter');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const server = http.createServer(app);
 
 // Middleware
 app.use(helmet());
@@ -43,6 +47,7 @@ app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/alerts', alertRoutes);
 app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/location', locationRoutes);
+app.use('/api/v1/analytics', analyticsRoutes);
 
 // 404 handler
 app.use((req, res) => {
@@ -61,7 +66,9 @@ const startServer = async () => {
     // Test database connection
     await testConnection();
     
-    app.listen(PORT, () => {
+    initSocket(server);
+
+    server.listen(PORT, () => {
       console.log(`🚀 Server running on port ${PORT}`);
       console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
     });

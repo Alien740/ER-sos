@@ -12,6 +12,7 @@ import {
   Typography
 } from '@mui/material';
 import { alertAPI } from '../services/api';
+import { connectSocket, disconnectSocket } from '../services/socket';
 
 const statusColor = {
   pending: 'warning',
@@ -36,6 +37,20 @@ const Dashboard = () => {
     };
 
     loadAlerts();
+
+    const socket = connectSocket();
+    const refreshAlerts = () => {
+      loadAlerts();
+    };
+
+    socket.on('alert:created', refreshAlerts);
+    socket.on('alert:updated', refreshAlerts);
+
+    return () => {
+      socket.off('alert:created', refreshAlerts);
+      socket.off('alert:updated', refreshAlerts);
+      disconnectSocket();
+    };
   }, []);
 
   return (
