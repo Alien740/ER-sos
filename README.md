@@ -237,7 +237,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 👥 Authors
 
-- **Nisath** - *Initial work* - [Alien740](https://github.com/Alien740)
+- **Amaan** - *Initial work* - [Alien740](https://github.com/Alien740)
 
 ## 🙏 Acknowledgments
 
