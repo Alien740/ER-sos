@@ -149,6 +149,10 @@ docker-compose up -d
 # Database: localhost:5432
 ```
 
+## 🚚 Deployment Phase
+
+The project now includes a Phase 4 deployment setup using Docker Compose. For deployment steps, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
 ## 📋 Project Objectives
 
 1. ✅ Develop a mobile-first application for SOS alerts with real-time location

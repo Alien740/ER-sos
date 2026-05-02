@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { body } = require('express-validator');
 const authController = require('../controllers/auth.controller');
+const { authMiddleware } = require('../middleware/auth');
 
 // Validation middleware
 const registerValidation = [
@@ -20,6 +21,6 @@ const loginValidation = [
 router.post('/register', registerValidation, authController.register);
 router.post('/login', loginValidation, authController.login);
 router.post('/logout', authController.logout);
-router.get('/verify', authController.verify);
+router.get('/verify', authMiddleware, authController.verify);
 
 module.exports = router;
