@@ -8,7 +8,7 @@ import {
   Alert,
 } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
-import Icon from 'react-native-vector-icons/MaterialIcons';
+import { MaterialIcons as Icon } from '@expo/vector-icons';
 import { logout } from '../store/slices/authSlice';
 import { COLORS } from '../constants/config';
 

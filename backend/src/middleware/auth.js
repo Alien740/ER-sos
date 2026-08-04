@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
+const tokenBlacklist = require('../services/tokenBlacklist');
 
-const authMiddleware = (req, res, next) => {
+const authMiddleware = async (req, res, next) => {
   try {
     // Get token from header
     const token = req.headers.authorization?.split(' ')[1];
@@ -10,6 +11,20 @@ const authMiddleware = (req, res, next) => {
         success: false,
         message: 'Authentication required'
       });
+    }
+
+    // Check blacklist (async)
+    try {
+      const isRevoked = await tokenBlacklist.has(token);
+      if (isRevoked) {
+        return res.status(401).json({
+          success: false,
+          message: 'Token revoked'
+        });
+      }
+    } catch (e) {
+      console.error('Error checking token blacklist:', e);
+      // proceed (fail open) if Redis check fails
     }
 
     // Verify token

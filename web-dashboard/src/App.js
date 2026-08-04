@@ -15,6 +15,7 @@ import Analytics from './pages/Analytics';
 import UserManagement from './pages/UserManagement';
 import Settings from './pages/Settings';
 import PrivateRoute from './components/PrivateRoute';
+import Header from './components/Header';
 
 const theme = createTheme({
   palette: {
@@ -33,6 +34,7 @@ function App() {
       <ThemeProvider theme={theme}>
         <CssBaseline />
         <Router>
+          <Header />
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/" element={<PrivateRoute><Dashboard /></PrivateRoute>} />

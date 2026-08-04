@@ -18,6 +18,7 @@ router.delete('/emergency-contacts/:id', userController.deleteEmergencyContact);
 
 // Admin user management routes
 router.get('/', roleMiddleware('admin'), userController.getUsers);
+router.post('/', roleMiddleware('admin'), userController.createUser);
 router.get('/:id', roleMiddleware('admin'), userController.getUserById);
 router.put('/:id', roleMiddleware('admin'), userController.updateUser);
 router.delete('/:id', roleMiddleware('admin'), userController.deleteUser);

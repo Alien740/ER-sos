@@ -231,6 +231,36 @@ exports.getUsers = async (req, res) => {
   }
 };
 
+// Admin: create new user
+exports.createUser = async (req, res) => {
+  try {
+    const { name, email, password, phone, role = 'user' } = req.body;
+
+    if (!name || !email || !password) {
+      return res.status(400).json({ success: false, message: 'Name, email and password are required' });
+    }
+
+    // Check existing
+    const existing = await require('../models').User.findOne({ where: { email } });
+    if (existing) {
+      return res.status(400).json({ success: false, message: 'User with this email already exists' });
+    }
+
+    const newUser = await require('../models').User.create({
+      name,
+      email,
+      password_hash: password,
+      phone,
+      role
+    });
+
+    res.status(201).json({ success: true, message: 'User created', data: { user: newUser.toJSON() } });
+  } catch (error) {
+    console.error('Create user error:', error);
+    res.status(500).json({ success: false, message: 'Server error while creating user' });
+  }
+};
+
 // Admin: get user by id
 exports.getUserById = async (req, res) => {
   try {

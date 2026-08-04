@@ -99,6 +99,11 @@ export const userAPI = {
     const response = await apiClient.delete(`/users/${id}`);
     return response.data;
   },
+  
+  createUser: async (userData) => {
+    const response = await apiClient.post('/users', userData);
+    return response.data;
+  }
 };
 
 // Analytics API

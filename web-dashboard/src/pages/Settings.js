@@ -6,13 +6,19 @@ import {
   Paper,
   Stack,
   Switch,
-  Typography
+  Typography,
+  Box
 } from '@mui/material';
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { logoutAsync } from '../store/slices/authSlice';
 
 const Settings = () => {
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [smsNotifications, setSmsNotifications] = useState(true);
   const [soundAlerts, setSoundAlerts] = useState(true);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   return (
     <Container maxWidth="sm" sx={{ py: 4 }}>
@@ -51,6 +57,25 @@ const Settings = () => {
           />
 
           <Button variant="contained">Save Preferences</Button>
+          <Box display="flex" justifyContent="flex-end">
+            <Button
+              color="error"
+              variant="outlined"
+              onClick={async () => {
+                try {
+                  // Dispatch server-side logout then navigate to login
+                  await dispatch(logoutAsync()).unwrap();
+                  navigate('/login');
+                } catch (e) {
+                  // still navigate and clear client state
+                  localStorage.removeItem('authToken');
+                  navigate('/login');
+                }
+              }}
+            >
+              Logout
+            </Button>
+          </Box>
         </Stack>
       </Paper>
     </Container>

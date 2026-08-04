@@ -131,7 +131,28 @@ exports.login = async (req, res) => {
 // Logout user
 exports.logout = async (req, res) => {
   try {
-    // With JWT, logout is handled client-side by removing the token
+    // Revoke token server-side by adding to blacklist (optional)
+    const authHeader = req.headers.authorization;
+    if (authHeader) {
+      const token = authHeader.split(' ')[1];
+      const tokenBlacklist = require('../services/tokenBlacklist');
+      // Try to extract token expiry to set TTL
+      try {
+        const decoded = jwt.decode(token);
+        if (decoded && decoded.exp) {
+          const now = Math.floor(Date.now() / 1000);
+          const ttl = decoded.exp - now;
+          if (ttl > 0) await tokenBlacklist.add(token, ttl);
+          else await tokenBlacklist.add(token);
+        } else {
+          await tokenBlacklist.add(token);
+        }
+      } catch (e) {
+        console.error('Error decoding token for blacklist TTL:', e);
+        await tokenBlacklist.add(token);
+      }
+    }
+
     res.status(200).json({
       success: true,
       message: 'Logout successful'

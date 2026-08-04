@@ -17,6 +17,14 @@ export const login = createAsyncThunk('auth/login', async ({ email, password }, 
     return rejectWithValue(error.response?.data?.message || 'Login failed');
   }
 });
+export const logoutAsync = createAsyncThunk('auth/logoutAsync', async (_, { rejectWithValue }) => {
+  try {
+    const response = await authAPI.logout();
+    return response;
+  } catch (error) {
+    return rejectWithValue(error.response?.data?.message || 'Logout failed');
+  }
+});
 
 export const verifyAuth = createAsyncThunk('auth/verify', async (_, { rejectWithValue }) => {
   try {
@@ -73,6 +81,19 @@ const authSlice = createSlice({
         state.user = null;
         state.isAuthenticated = false;
         localStorage.removeItem('authToken');
+      });
+    // Additional logout cases
+    builder
+      .addCase(logoutAsync.fulfilled, (state) => {
+        // Clear client state after server-side logout
+        localStorage.removeItem('authToken');
+        state.token = null;
+        state.user = null;
+        state.isAuthenticated = false;
+        state.error = null;
+      })
+      .addCase(logoutAsync.rejected, (state, action) => {
+        state.error = action.payload || 'Logout failed';
       });
   }
 });
